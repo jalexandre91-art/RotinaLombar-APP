@@ -1,0 +1,11 @@
+{
+  "name": "Rotina Lombar",
+  "short_name": "Lombar",
+  "description": "Diário pessoal de acompanhamento da dor lombar",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f3",
+  "theme_color": "#176b60",
+  "orientation": "portrait"
+}
