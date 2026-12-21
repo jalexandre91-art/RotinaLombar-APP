@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#176b60">
+<link rel="manifest" href="./manifest.json">
 <title>Rotina Lombar</title>
 <style>
 *{box-sizing:border-box}
@@ -32,11 +33,11 @@ small{color:#60716b}
 <section class="card">
 <h2>Como está a tua dor hoje?</h2>
 <label for="dor">Intensidade da dor (0 a 10)</label>
-<input id="dor" type="range" min="0" max="10" value="0" oninput="valor.textContent=this.value">
+<input id="dor" type="range" min="0" max="10" value="0">
 <div id="valor">0</div>
 <label for="notas">Sintomas e observações</label>
 <textarea id="notas" rows="4" placeholder="Como te sentes hoje?"></textarea>
-<button onclick="guardar()">Guardar registo</button>
+<button id="guardar">Guardar registo</button>
 </section>
 <section class="card">
 <h2>Histórico</h2>
@@ -45,7 +46,7 @@ small{color:#60716b}
 <section class="card">
 <h2>Os teus dados</h2>
 <small>Os registos ficam guardados neste dispositivo.</small>
-<button onclick="exportar()">Exportar histórico</button>
+<button id="exportar">Exportar histórico</button>
 </section>
 </main>
 <script>
@@ -56,9 +57,14 @@ const valor=document.getElementById("valor");
 const notas=document.getElementById("notas");
 const historico=document.getElementById("historico");
 
+dor.addEventListener("input",()=>valor.textContent=dor.value);
+
 function mostrar(){
  historico.innerHTML="";
- if(!registos.length){historico.textContent="Ainda não existem registos.";return;}
+ if(!registos.length){
+  historico.textContent="Ainda não existem registos.";
+  return;
+ }
  [...registos].reverse().forEach(r=>{
   const div=document.createElement("div");
   div.className="registo";
@@ -70,21 +76,36 @@ function mostrar(){
   historico.appendChild(div);
  });
 }
-function guardar(){
- registos.push({data:new Date().toLocaleString("pt-PT"),dor:dor.value,notas:notas.value});
+
+document.getElementById("guardar").addEventListener("click",()=>{
+ registos.push({
+  data:new Date().toLocaleString("pt-PT"),
+  dor:dor.value,
+  notas:notas.value
+ });
  localStorage.setItem(chave,JSON.stringify(registos));
  notas.value="";
  mostrar();
  alert("Registo guardado!");
-}
-function exportar(){
+});
+
+document.getElementById("exportar").addEventListener("click",()=>{
  const blob=new Blob([JSON.stringify(registos,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
- a.href=url;a.download="historico-rotina-lombar.json";a.click();
+ a.href=url;
+ a.download="historico-rotina-lombar.json";
+ a.click();
  URL.revokeObjectURL(url);
-}
+});
+
 mostrar();
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js");
+ });
+}
 </script>
 </body>
 </html>
