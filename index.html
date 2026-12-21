@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b60">
+<title>Rotina Lombar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f3;color:#20312d;font-family:Arial,sans-serif}
+header{background:#176b60;color:white;padding:25px 20px;border-radius:0 0 22px 22px}
+header h1{margin:0 0 6px;font-size:26px}
+main{max-width:550px;margin:auto;padding:16px}
+.card{background:white;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #0000000c}
+h2{font-size:19px;margin:0 0 15px}
+label{display:block;margin:12px 0 7px;font-weight:bold}
+input,textarea{width:100%;padding:13px;border:1px solid #ccd8d3;border-radius:10px;font-size:16px}
+input[type=range]{padding:0;accent-color:#176b60}
+button{background:#176b60;color:white;border:0;border-radius:10px;padding:14px 18px;font-size:16px;font-weight:bold;width:100%;margin-top:14px}
+#valor{font-size:25px;color:#176b60;font-weight:bold}
+.registo{border-top:1px solid #e3eae6;padding:12px 0}
+.registo strong{color:#176b60}
+small{color:#60716b}
+</style>
+</head>
+<body>
+<header>
+<h1>Rotina Lombar</h1>
+<div>O teu diário de acompanhamento diário</div>
+</header>
+<main>
+<section class="card">
+<h2>Como está a tua dor hoje?</h2>
+<label for="dor">Intensidade da dor (0 a 10)</label>
+<input id="dor" type="range" min="0" max="10" value="0" oninput="valor.textContent=this.value">
+<div id="valor">0</div>
+<label for="notas">Sintomas e observações</label>
+<textarea id="notas" rows="4" placeholder="Como te sentes hoje?"></textarea>
+<button onclick="guardar()">Guardar registo</button>
+</section>
+<section class="card">
+<h2>Histórico</h2>
+<div id="historico">Ainda não existem registos.</div>
+</section>
+<section class="card">
+<h2>Os teus dados</h2>
+<small>Os registos ficam guardados neste dispositivo.</small>
+<button onclick="exportar()">Exportar histórico</button>
+</section>
+</main>
+<script>
+const chave="rotinaLombarRegistos";
+let registos=JSON.parse(localStorage.getItem(chave)||"[]");
+const dor=document.getElementById("dor");
+const valor=document.getElementById("valor");
+const notas=document.getElementById("notas");
+const historico=document.getElementById("historico");
+
+function mostrar(){
+ historico.innerHTML="";
+ if(!registos.length){historico.textContent="Ainda não existem registos.";return;}
+ [...registos].reverse().forEach(r=>{
+  const div=document.createElement("div");
+  div.className="registo";
+  const data=document.createElement("strong");
+  data.textContent=r.data+" — Dor: "+r.dor+"/10";
+  const texto=document.createElement("p");
+  texto.textContent=r.notas||"Sem observações.";
+  div.append(data,texto);
+  historico.appendChild(div);
+ });
+}
+function guardar(){
+ registos.push({data:new Date().toLocaleString("pt-PT"),dor:dor.value,notas:notas.value});
+ localStorage.setItem(chave,JSON.stringify(registos));
+ notas.value="";
+ mostrar();
+ alert("Registo guardado!");
+}
+function exportar(){
+ const blob=new Blob([JSON.stringify(registos,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="historico-rotina-lombar.json";a.click();
+ URL.revokeObjectURL(url);
+}
+mostrar();
+</script>
+</body>
+</html>
